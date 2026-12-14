@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VíaSegura</title>
+<meta name="claude:search" content="Página de producto de VíaSegura, un sistema de seguridad ferroviaria hecho con una placa Wemos D1 mini (ESP8266) y un MCP23017 para un proyecto escolar. Presenta el sistema como si se vendiera, con una escena nocturna de vía, una simulación que cambia al hacer scroll, ilustraciones de los componentes y, al final, la ficha técnica con materiales, conexiones y código.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* VOICE product launch for a railway safety system, confident and technical
+   IDEA a rail-industry product page: night track, signal light, control screen
+   PICTURE illustrated night scene of a track with a signal and approaching train; then a live control screen that changes as you scroll
+   COLOUR night green-black ground for product sections, signal yellow brand, white technical sheet; red and green from the signals
+   TYPE Barlow Condensed (rail signage) + Barlow
+   LAYOUT full-bleed hero; sticky scroll story with screen beside steps; component showroom; white technical sheet at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#111614,#eaf0ec);--mut:light-dark(#4f5a54,#9fb0a7);--line:light-dark(#dbe1dd,#2a3530);--soft:light-dark(#f2f5f3,#161d1a);--night:#0b1411;--night2:#122019;--yel:#f5c400;--red:#e23b2e;--grn:#2fae5f;--amb:#f0a500;--blue:#3a8be0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,5vw,54px);margin-bottom:14px}h3{font-size:26px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+.band{padding:clamp(48px,7vw,110px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.dark{background:var(--night);color:#eaf0ec}.dark .mut{color:#9fb0a7}.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid currentColor;color:inherit;background:none;font:inherit;font-weight:600;cursor:pointer}
+.btn.y{background:var(--yel);border-color:var(--yel);color:#111614}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.js .rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}.js .rv.in{opacity:1;transform:none}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--yel);z-index:20}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,20,17,.92);color:#eaf0ec;backdrop-filter:saturate(1.2)}
+nav .wrap{display:flex;align-items:center;gap:6px 22px;padding:0 max(5vw,16px);min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+nav .links{display:flex;gap:20px;flex-wrap:wrap}nav .links a{color:#cfdad4;text-decoration:none;font-weight:500;font-size:15px;padding:8px 0}nav .links a:hover{color:#fff}
+nav .btn{min-height:40px;font-size:15px}
+@media(max-width:760px){nav .links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:18px;padding-bottom:6px}nav .links a{flex:none}}
+</style>
+<div id="prog"></div>
+<nav><div class="wrap">
+<a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="8" y="1" width="14" height="28" rx="5" fill="#f5c400"/><circle cx="15" cy="8" r="3.4" fill="#e23b2e"/><circle cx="15" cy="15" r="3.4" fill="#111614"/><circle cx="15" cy="22" r="3.4" fill="#111614"/></svg>VíaSegura</a>
+<div class="links"><a href="#como">Cómo protege</a><a href="#hardware">Hardware</a><a href="#real">Ferrocarril real</a><a href="#ficha">Ficha técnica</a></div>
+<a class="btn y" href="#como">Ver demo</a>
+</div></nav>
+
+<style>
+.hero{position:relative;min-height:min(92svh,860px);display:grid;align-items:end;background:var(--night);color:#fff;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,12,10,.85) 0%,rgba(6,12,10,.55) 42%,rgba(6,12,10,0) 70%)}
+.hero .in{position:relative;padding:clamp(90px,12vw,160px) max(5vw,16px) clamp(40px,6vw,80px);max-width:1240px;margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(46px,7vw,88px)}
+.hero p{font-size:19px;color:#d6e1db;margin:18px 0 26px;max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hud{display:grid;gap:10px;justify-self:end;width:min(300px,100%)}
+.chip{background:rgba(11,20,17,.78);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.chip span{font-size:14px;color:#9fb0a7}.chip b{font-family:"Barlow Condensed",sans-serif;font-size:28px;white-space:nowrap}
+.dotl{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--grn);margin-right:8px;box-shadow:0 0 10px var(--grn)}
+@keyframes sigR{0%,30%{opacity:1}33%,100%{opacity:.12}}@keyframes sigA{0%,30%{opacity:.12}33%,63%{opacity:1}66%,100%{opacity:.12}}@keyframes sigV{0%,63%{opacity:.12}66%,97%{opacity:1}100%{opacity:.12}}
+@keyframes come{from{transform:scale(.55)}to{transform:scale(1.25)}}
+#trainG{transform-origin:600px 335px;animation:come 9s ease-in infinite}
+.sR{animation:sigR 9s infinite}.sA{animation:sigA 9s infinite}.sV{animation:sigV 9s infinite}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.hud{justify-self:start;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.hero .scrim{background:linear-gradient(0deg,rgba(6,12,10,.92) 30%,rgba(6,12,10,.2) 80%)}}
+</style>
+<header class="hero" id="top">
+<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b09"/><stop offset=".55" stop-color="#0f2a22"/><stop offset="1" stop-color="#1d4a3a"/></linearGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16352b"/><stop offset="1" stop-color="#0d1f19"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e211b"/><stop offset="1" stop-color="#08130f"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2420"/><stop offset="1" stop-color="#0a0f0d"/></linearGradient>
+<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6a64"/><stop offset="1" stop-color="#c9d3ce"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gR"><stop offset="0" stop-color="#ff6b5e"/><stop offset=".4" stop-color="#e23b2e" stop-opacity=".5"/><stop offset="1" stop-color="#e23b2e" stop-opacity="0"/></radialGradient>
+<radialGradient id="gA"><stop offset="0" stop-color="#ffd166"/><stop offset=".4" stop-color="#f0a500" stop-opacity=".5"/><stop offset="1" stop-color="#f0a500" stop-opacity="0"/></radialGradient>
+<radialGradient id="gV"><stop offset="0" stop-color="#7cf0a6"/><stop offset=".4" stop-color="#2fae5f" stop-opacity=".5"/><stop offset="1" stop-color="#2fae5f" stop-opacity="0"/></radialGradient>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c3b2a"/><stop offset=".5" stop-color="#16654a"/><stop offset="1" stop-color="#0c3b2a"/></linearGradient>
+</defs>
+<rect width="1200" height="700" fill="url(#sky)"/>
+<g id="stars" fill="#fff"></g>
+<path d="M0 360 L120 280 220 320 330 240 460 310 560 270 680 320 790 250 900 300 1020 230 1200 300 V420 H0Z" fill="url(#m1)"/>
+<path d="M0 400 L160 330 300 380 420 340 560 360 700 345 840 380 980 330 1200 370 V440 H0Z" fill="url(#m2)"/>
+<rect y="335" width="1200" height="365" fill="url(#ground)"/>
+<path d="M420 700 L596 335 L604 335 L780 700Z" fill="#2a2f2c"/>
+<g id="sleep" fill="#3b2e24"></g>
+<path d="M455 700 L597 335 L599 335 L478 700Z" fill="url(#rail)"/>
+<path d="M745 700 L603 335 L601 335 L722 700Z" fill="url(#rail)"/>
+<g id="trainG">
+<ellipse cx="600" cy="300" rx="120" ry="60" fill="url(#glow)"/>
+<path d="M562 340 L562 262 Q562 240 584 236 L616 236 Q638 240 638 262 L638 340Z" fill="url(#body)"/>
+<path d="M570 268 Q570 248 588 246 L612 246 Q630 248 630 268 L630 284 L570 284Z" fill="#0a1512"/>
+<path d="M574 270 L590 252 L596 252 L578 274Z" fill="#9fd3c0" opacity=".35"/>
+<rect x="562" y="300" width="76" height="8" fill="#f5c400"/>
+<circle cx="574" cy="322" r="5" fill="#fff6c8"/><circle cx="626" cy="322" r="5" fill="#fff6c8"/>
+<circle cx="574" cy="322" r="26" fill="url(#glow)"/><circle cx="626" cy="322" r="26" fill="url(#glow)"/>
+<rect x="566" y="338" width="68" height="6" fill="#111"/>
+</g>
+<g transform="translate(860 210)">
+<rect x="-4" y="70" width="8" height="200" fill="#4a5550"/><rect x="-14" y="262" width="28" height="10" fill="#2b332f"/>
+<rect x="-24" y="-8" width="48" height="120" rx="12" fill="#121a17" stroke="#2d3934" stroke-width="2"/>
+<rect x="-30" y="12" width="60" height="6" rx="3" fill="#0b100e"/><rect x="-30" y="47" width="60" height="6" rx="3" fill="#0b100e"/><rect x="-30" y="82" width="60" height="6" rx="3" fill="#0b100e"/>
+<circle cy="22" r="11" fill="#3a1412"/><circle cy="57" r="11" fill="#3a2a0c"/><circle cy="92" r="11" fill="#0f3320"/>
+<g class="sR"><circle cy="22" r="11" fill="#ff5245"/><circle cy="22" r="46" fill="url(#gR)"/></g>
+<g class="sA"><circle cy="57" r="11" fill="#ffbf2e"/><circle cy="57" r="46" fill="url(#gA)"/></g>
+<g class="sV"><circle cy="92" r="11" fill="#4ee08a"/><circle cy="92" r="46" fill="url(#gV)"/></g>
+</g>
+<g transform="translate(330 520)"><rect x="-26" y="0" width="52" height="34" rx="4" fill="#1b4fa0"/><rect x="-18" y="6" width="14" height="14" rx="7" fill="#dfe8f5"/><rect x="4" y="6" width="14" height="14" rx="7" fill="#22262a"/><rect x="-4" y="40" width="8" height="40" fill="#4a5550"/><circle cx="-11" cy="13" r="18" fill="#3a8be0" opacity=".18"/></g>
+</svg>
+<div class="scrim"></div>
+<div class="in">
+<div>
+<h1>La vía que se vigila sola</h1>
+<p>VíaSegura controla las señales, mide la velocidad de cada tren, detecta averías por vibración y frena el tren automáticamente cuando algo va mal.</p>
+<div class="cta"><a class="btn y" href="#como">Ver cómo funciona</a><a class="btn" href="#ficha">Ficha técnica</a></div>
+</div>
+<div class="hud" aria-label="Datos de ejemplo del sistema">
+<div class="chip"><span><i class="dotl"></i>Estado</span><b>Vía libre</b></div>
+<div class="chip"><span>Velocidad</span><b id="hk">56 km/h</b></div>
+<div class="chip"><span>Tensión vía</span><b id="hv">6,0 V</b></div>
+<div class="chip"><span>Vibración</span><b id="hg">0,04 g</b></div>
+</div>
+</div>
+</header>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feat div{padding:26px 22px;border-right:1px solid var(--line)}.feat div:last-child{border-right:0}
+.feat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(36px,4vw,50px);line-height:1;color:var(--ink)}
+.feat span{color:var(--mut);font-size:16px}
+@media(max-width:860px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.feat div:nth-child(2){border-right:0}.feat div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+</style>
+<section class="band" style="padding-bottom:clamp(30px,4vw,60px)"><div class="wrap">
+<h2 class="rv">Cuatro capas de protección en una sola placa</h2>
+<p class="rv mut">Cada parte del sistema vigila un riesgo distinto. Si cualquiera detecta un problema, el tren frena sin esperar al maquinista.</p>
+<div class="feat rv" style="margin-top:28px">
+<div><b>3</b><span>tramos con semáforo automático</span></div>
+<div><b>10 cm</b><span>base de medida de velocidad</span></div>
+<div><b>50 ms</b><span>para confirmar una vibración anormal</span></div>
+<div><b>0 V</b><span>en la vía ante una avería grave</span></div>
+</div>
+</div></section>
+
+<style>
+.story{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px)}
+.steps{padding-bottom:30vh}
+.step{min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.step.on{opacity:1}
+.step .k{font-family:"Barlow Condensed",sans-serif;color:var(--yel);font-size:20px;font-weight:600;margin-bottom:6px}
+.step h3{font-size:clamp(30px,3.4vw,42px);margin-bottom:12px}
+.screen{position:sticky;top:84px;align-self:start}
+.mon{background:#0f1a16;border:1px solid #2a3a33;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.mon .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #2a3a33;font-size:14px;color:#9fb0a7}
+.mon .bar b{color:#eaf0ec;font-weight:600}
+.simbox{position:relative;height:clamp(260px,34vw,380px)}.simbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.ro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2a3a33}
+.ro div{padding:10px 14px;border-right:1px solid #2a3a33}.ro div:last-child{border-right:0}
+.ro span{display:block;font-size:13px;color:#9fb0a7}.ro strong{font-family:"Barlow Condensed",sans-serif;font-size:24px;white-space:nowrap;color:#eaf0ec}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid #2a3a33;color:#eaf0ec}
+.ctl input{flex:1;min-width:130px;accent-color:var(--yel);height:44px}
+.ctl button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #3c4f47;background:#16241f;color:#eaf0ec;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.ctl button:hover{background:#1e3129}
+@media(max-width:860px){.story{grid-template-columns:minmax(0,1fr)}.screen{top:66px;z-index:2;order:-1}.step{min-height:60vh}.ro{grid-template-columns:repeat(2,minmax(0,1fr))}.ro div:nth-child(2){border-right:0}.simbox{height:220px}.ctl{display:none}.steps{padding-bottom:10vh}}
+</style>
+<section class="band dark" id="como"><div class="wrap">
+<h2 class="rv">Así te protege, paso a paso</h2>
+<p class="rv mut">Baja despacio: la pantalla de control muestra en directo lo que hace el sistema en cada situación. También puedes manejarla tú.</p>
+<div class="story">
+<div class="steps">
+<div class="step" data-s="0"><div class="k">Capa 1</div><h3>Semáforos que se cambian solos</h3><p class="mut">La vía está dividida en tres tramos. Un sensor infrarrojo en la entrada de cada uno detecta el tren. El tramo ocupado se pone en rojo, el de detrás en amarillo y el resto en verde. Nunca hay dos trenes en el mismo tramo.</p></div>
+<div class="step" data-s="1"><div class="k">Capa 2</div><h3>Radar de velocidad</h3><p class="mut">Dos sensores separados 10 cm cronometran al tren. Si supera los 80 km/h (a escala), la pantalla marca exceso, suena un aviso y la tensión de la vía baja a 6 V durante 5 segundos para obligarle a frenar.</p></div>
+<div class="step" data-s="2"><div class="k">Capa 3</div><h3>Oído en la vía</h3><p class="mut">Un acelerómetro bajo los carriles nota cada vibración. Un golpe, un carril suelto o una rueda dañada generan picos anormales. Si duran más de 50 ms, el sistema corta la corriente al momento.</p></div>
+<div class="step" data-s="3"><div class="k">Capa 4</div><h3>Se vigila a sí mismo</h3><p class="mut">Si un sensor deja de responder, el tren pasaría sin ser detectado. VíaSegura sabe en qué orden deben activarse los sensores. Si uno se salta, para el tren y pone todos los semáforos en rojo.</p></div>
+<div class="step" data-s="4"><div class="k">Después del fallo</div><h3>Nada se mueve sin permiso</h3><p class="mut">Tras una parada de emergencia, la vía queda sin tensión hasta que una persona revisa y pulsa el botón de rearme. Igual que en el ferrocarril real.</p></div>
+</div>
+<div class="screen">
+<div class="mon">
+<div class="bar"><b>VíaSegura · Control</b><span id="lab">Capa 1 · Señales</span></div>
+<div class="simbox" id="box"><canvas id="cv" aria-label="Pantalla de control con la vía, los semáforos, los sensores y el tren"></canvas></div>
+<div class="ro">
+<div><span>Tensión vía</span><strong id="rv">0,0 V</strong></div>
+<div><span>Velocidad</span><strong id="rs">—</strong></div>
+<div><span>Vibración</span><strong id="rb">0,00 g</strong></div>
+<div><span>Estado</span><strong id="re">Normal</strong></div>
+</div>
+<div class="ctl"><label for="reg">Regulador</label><input type="range" id="reg" min="0" max="12" step="0.5" value="6"><strong id="rego" style="min-width:52px">6,0 V</strong><button id="golpe">Golpe</button><button id="ave">Averiar S2</button><button id="rea">Rearmar</button></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.show{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:30px}
+.stage{background:var(--soft);border-radius:22px;aspect-ratio:4/3;display:grid;place-items:center;padding:6%;position:relative;overflow:hidden}
+.stage svg{width:100%;height:100%;filter:drop-shadow(0 18px 18px rgba(0,0,0,.25));transition:transform .5s}
+.stage:hover svg{transform:scale(1.04) rotate(-1deg)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.picks button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info h3{font-size:clamp(30px,3.2vw,40px)}
+.info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:16px 0 0}
+.info dt{color:var(--mut);font-weight:500}.info dd{margin:0}
+@media(max-width:860px){.show{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="hardware"><div class="wrap">
+<h2 class="rv">El hardware, por dentro</h2>
+<p class="rv mut">Componentes estándar y fáciles de conseguir. Elige uno para ver qué hace y dónde se conecta.</p>
+<div class="show rv">
+<div class="stage" id="stage"></div>
+<div class="info"><div class="picks" id="picks" role="group" aria-label="Componentes"></div><h3 id="cn"></h3><p id="cr"></p><dl><dt>Se conecta a</dt><dd id="cw"></dd><dt>Precio aprox.</dt><dd id="cp"></dd></dl></div>
+</div>
+</div></section>
+
+<style>
+.bus{background:var(--night2);color:#eaf0ec}
+.busd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:30px}
+.colm{display:grid;gap:10px}.colm h3{font-size:20px;color:#9fb0a7}
+.nd{border:1px solid #2f4239;background:#0f1a16;border-radius:12px;padding:12px 14px;font-weight:600}.nd small{display:block;font-weight:400;color:#9fb0a7;font-size:14px}
+.brain{background:var(--yel);color:#111614;border-radius:18px;padding:22px}.brain b{font-family:"Barlow Condensed",sans-serif;font-size:34px;display:block;line-height:1}
+.ar{font-size:34px;color:var(--yel);text-align:center}
+@media(max-width:860px){.busd{grid-template-columns:minmax(0,1fr)}.ar{transform:rotate(90deg)}}
+</style>
+<section class="band bus"><div class="wrap">
+<h2 class="rv">Todo conectado con solo dos cables</h2>
+<p class="rv" style="color:#9fb0a7">El chip MCP23017, la pantalla y el sensor de vibración comparten el bus I2C del Wemos D1 mini. Eso deja libres los pines para los sensores y el control de la vía.</p>
+<div class="busd rv">
+<div class="colm"><h3>Detecta</h3><div class="nd">4 sensores infrarrojos<small>Paso del tren y velocidad</small></div><div class="nd">Acelerómetro MPU6050<small>Vibraciones de la vía</small></div><div class="nd">Botón de rearme<small>Tras una emergencia</small></div></div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="brain"><b>Wemos D1 mini</b>Decide en milisegundos qué semáforo encender, si el tren va demasiado rápido y cuánta tensión dar a la vía. Lleva WiFi integrado para futuras ampliaciones.</div>
+<div class="ar" aria-hidden="true">→</div>
+<div class="colm"><h3>Actúa</h3><div class="nd">MCP23017 + 12 LEDs<small>Semáforos y avisos</small></div><div class="nd">Pantalla LCD<small>Velocidad y estado</small></div><div class="nd">Driver L298N + buzzer<small>Tensión de la vía y alarma</small></div></div>
+</div>
+</div></section>
+
+<style>
+.cmp{display:grid;gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.cmp .r{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:16px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.cmp b{font-family:"Barlow Condensed",sans-serif;font-size:24px;display:block}
+.cmp .x{text-align:center;color:var(--yel);font-size:26px;font-weight:700}
+@media(max-width:600px){.cmp .r{grid-template-columns:minmax(0,1fr)}.cmp .x{display:none}}
+</style>
+<section class="band" id="real"><div class="wrap">
+<h2 class="rv">Inspirado en el ferrocarril real</h2>
+<p class="rv mut">Cada capa de VíaSegura reproduce a pequeña escala un sistema que protege los trenes de verdad.</p>
+<div class="cmp">
+<div class="r rv"><div><b>Semáforos por tramos</b><span class="mut">Sensores IR en la entrada de cada tramo</span></div><div class="x" aria-hidden="true">↔</div><div><b>Bloqueo automático</b><span class="mut">Circuitos de vía o contadores de ejes que detectan trenes</span></div></div>
+<div class="r rv"><div><b>Radar de velocidad</b><span class="mut">Dos sensores a 10 cm y un cronómetro</span></div><div class="x" aria-hidden="true">↔</div><div><b>ASFA y ETCS</b><span class="mut">Vigilan la velocidad y frenan si se supera el límite</span></div></div>
+<div class="r rv"><div><b>Oído en la vía</b><span class="mut">Acelerómetro MPU6050 bajo el carril</span></div><div class="x" aria-hidden="true">↔</div><div><b>Detectores de impacto de rueda</b><span class="mut">Miden golpes anormales al paso del tren</span></div></div>
+<div class="r rv"><div><b>Corte de tensión</b><span class="mut">Driver L298N controlado por PWM</span></div><div class="x" aria-hidden="true">↔</div><div><b>Freno de emergencia automático</b><span class="mut">Actúa aunque el maquinista no reaccione</span></div></div>
+</div>
+</div></section>
+
+<style>
+.ficha{background:var(--soft)}
+.ficha h2{font-size:clamp(32px,4.4vw,46px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start;margin-top:12px}
+.two h3{font-size:22px;margin:18px 0 6px}
+details{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:22px}
+summary{cursor:pointer;padding:16px 18px;font-weight:600;min-height:44px}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px 10px;flex-wrap:wrap}
+.codehead button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+pre{background:#0f1412;color:#e3ece6;margin:0;border-radius:0 0 12px 12px;padding:18px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:600px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<section class="band ficha" id="ficha"><div class="wrap">
+<h2>Ficha técnica: lo que uso y cómo se monta</h2>
+<p class="mut">VíaSegura es un proyecto escolar de electrónica. Esta parte recoge el material, las conexiones y el código para construirlo.</p>
+<h3 style="font-size:24px;margin-top:26px">Materiales</h3>
+<p>Coste aproximado: <strong id="total"></strong>, sin contar el tren y la vía. Precios orientativos de tiendas online. El tren tiene que ser analógico de corriente continua; con un tren digital DCC el control por tensión no funciona.</p>
+<div class="scroll"><table class="stack" id="mat"><thead><tr><th>Componente</th><th class="n">Cantidad</th><th>Para qué sirve</th><th class="n">Precio</th></tr></thead><tbody></tbody></table></div>
+
+<div class="two">
+<div>
+<h3>Bus I2C (D2 = SDA, D1 = SCL)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Dispositivo</th><th>Dirección</th><th>SDA / SCL</th><th>Alimentación</th></tr></thead><tbody>
+<tr><td>MCP23017</td><td>0x20</td><td>Patilla 13 / 12</td><td>Patilla 9 a 3V3, 10 a GND</td></tr>
+<tr><td>MPU6050</td><td>0x68</td><td>D2 / D1</td><td>3V3 y GND</td></tr>
+<tr><td>LCD 16x2 I2C</td><td>0x27 (o 0x3F)</td><td>D2 / D1 a través del conversor de nivel</td><td>5V y GND</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px;font-size:15px">En el MCP23017, las patillas 15, 16 y 17 van a GND y la 18 (RESET) a 3V3 con una resistencia de 10 kΩ. La LCD funciona a 5 V, así que sus cables SDA y SCL pasan por el conversor de nivel: lado bajo a 3V3 del Wemos, lado alto a 5V.</p>
+<h3>Pines del Wemos D1 mini</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Pin</th><th>Conectado a</th></tr></thead><tbody>
+<tr><td>D5, D6, D7, D0</td><td>Sensores S1, S2, S3 y S4 (salida OUT)</td></tr>
+<tr><td>D8</td><td>L298N ENA, quitando el puente (PWM)</td></tr>
+<tr><td>D2, D1</td><td>Bus I2C: SDA y SCL</td></tr>
+<tr><td>3V3</td><td>MCP23017, MPU6050, sensores y lado bajo del conversor</td></tr>
+<tr><td>5V</td><td>LCD y lado alto del conversor</td></tr>
+<tr><td>GND</td><td>Común a todo, también al GND del L298N</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px;font-size:15px">El Wemos trabaja a 3,3 V: nunca le llegues 5 V a un pin. Los pines D3, D4 y D8 deciden cómo arranca la placa, por eso los sensores no van en D3 ni D4. El buzzer y las entradas IN1 e IN2 del L298N van al MCP23017 para ahorrar pines.</p>
+<h3>Alimentación de la vía</h3>
+<ul style="margin:0;padding-left:20px">
+<li>Fuente 12 V (+) al borne 12V del L298N y (−) al borne GND.</li>
+<li>El GND del Wemos también va al GND del L298N.</li>
+<li>OUT1 y OUT2 van a los dos carriles.</li>
+<li>Los 12 V nunca van al Wemos, que se alimenta por su USB.</li>
+</ul>
+</div>
+<div>
+<h3>Pines del MCP23017</h3>
+<p style="font-size:15px">Cada LED con una resistencia de 220 Ω en serie y la pata corta a GND. Los 16 pines del chip quedan ocupados.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pin</th><th class="n">Patilla</th><th>Conectado a</th></tr></thead><tbody id="mcp"></tbody></table></div>
+</div>
+</div>
+
+<details>
+<summary>Código completo para el Wemos D1 mini (via_segura.ino)</summary>
+<div class="codehead"><span class="mut" style="font-size:15px">Se programa con el IDE de Arduino. Instala el soporte para ESP8266 en el gestor de placas, elige la placa "LOLIN(WEMOS) D1 R2 &amp; mini" y añade las librerías Adafruit MCP23017 Arduino Library y LiquidCrystal I2C.</span><button id="copy">Copiar código</button></div>
+<pre id="code">// VíaSegura - Wemos D1 mini (ESP8266)
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_MCP23X17.h&gt;
+#include &lt;LiquidCrystal_I2C.h&gt;
+
+Adafruit_MCP23X17 mcp;
+LiquidCrystal_I2C lcd(0x27, 16, 2);   // prueba 0x3F si no se ve nada
+
+// ---- Pines del Wemos D1 mini (lógica de 3,3 V) ----
+const byte SENSOR[4] = {D5, D6, D7, D0};   // S1..S4 (LOW = tren delante)
+const byte ENA = D8;                        // PWM al L298N
+const byte MPU = 0x68;
+
+// ---- Pines del MCP23017 ----
+// 0..8 = semáforos (GPA0..GPB0)
+const byte LED_EXCESO = 9, LED_OK = 10, LED_AVERIA = 11;        // GPB1..GPB3
+const byte BOTON_REARME = 12, BUZZER = 13, IN1 = 14, IN2 = 15;  // GPB4..GPB7
+
+// ---- Ajustes (calibrar en la maqueta) ----
+const float DISTANCIA_CM = 10.0;      // separación S3 - S4
+const float LIMITE_KMH   = 80.0;      // límite a escala H0
+const float LIMITE_VIB   = 0.6;       // g por encima de lo normal
+const int   PWM_NORMAL   = 180;       // unos 8,5 V (de 0 a 255)
+const int   PWM_LENTO    = 128;       // unos 6 V
+const unsigned long MAX_ENTRE_SENSORES = 10000;  // ms
+
+int tramo = -1;            // tramo donde está el tren (0..2)
+int esperado = -1;         // siguiente sensor que debe activarse
+bool antes[4] = {false, false, false, false};
+unsigned long tS3 = 0, ultimoSensor = 0, finLento = 0, inicioVib = 0, finPitido = 0;
+bool emergencia = false;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  analogWriteRange(255);                // PWM de 0 a 255, como en Arduino
+  analogWriteFreq(1000);
+  analogWrite(ENA, 0);                  // vía sin tensión al arrancar
+  for (byte i = 0; i &lt; 4; i++) pinMode(SENSOR[i], INPUT);
+
+  Wire.begin(D2, D1);                   // SDA = D2, SCL = D1
+  mcp.begin_I2C(0x20);
+  for (byte p = 0; p &lt; 16; p++) mcp.pinMode(p, OUTPUT);
+  mcp.pinMode(BOTON_REARME, INPUT_PULLUP);
+  mcp.digitalWrite(IN1, HIGH);          // sentido de marcha
+  mcp.digitalWrite(IN2, LOW);
+
+  Wire.beginTransmission(MPU);          // despertar el MPU6050
+  Wire.write(0x6B); Wire.write(0);
+  Wire.endTransmission();
+
+  lcd.init(); lcd.backlight();
+  lcd.print("Via segura lista");
+  analogWrite(ENA, PWM_NORMAL);
+}
+
+float leerVibracion() {
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(MPU, (byte)6);
+  int16_t ax = Wire.read() &lt;&lt; 8 | Wire.read();
+  int16_t ay = Wire.read() &lt;&lt; 8 | Wire.read();
+  int16_t az = Wire.read() &lt;&lt; 8 | Wire.read();
+  float g = sqrt((float)ax * ax + (float)ay * ay + (float)az * az) / 16384.0;
+  return fabs(g - 1.0);                 // quitamos la gravedad
+}
+
+void activarEmergencia(const char* motivo) {
+  emergencia = true;
+  analogWrite(ENA, 0);                  // 0 V en la vía
+  mcp.digitalWrite(BUZZER, HIGH);
+  mcp.digitalWrite(LED_OK, LOW);
+  lcd.clear(); lcd.print("PARADA EMERGENC.");
+  lcd.setCursor(0, 1); lcd.print(motivo);
+}
+
+void medirVelocidad() {
+  float seg = (micros() - tS3) / 1000000.0;
+  float cms = DISTANCIA_CM / seg;
+  float kmh = cms * 0.036 * 87;         // equivalente real en H0
+  tS3 = 0;
+  lcd.clear();
+  lcd.print("V: "); lcd.print(cms, 1); lcd.print(" cm/s");
+  lcd.setCursor(0, 1); lcd.print((int)kmh); lcd.print(" km/h ");
+  if (kmh &gt; LIMITE_KMH) {
+    lcd.print("EXCESO");
+    analogWrite(ENA, PWM_LENTO);        // bajar a unos 6 V
+    finLento = millis() + 5000;
+    mcp.digitalWrite(LED_EXCESO, HIGH); mcp.digitalWrite(LED_OK, LOW);
+    mcp.digitalWrite(BUZZER, HIGH);     // pitido corto
+    finPitido = millis() + 400;
+  } else {
+    lcd.print("OK");
+    mcp.digitalWrite(LED_OK, HIGH); mcp.digitalWrite(LED_EXCESO, LOW);
+  }
+}
+
+void sensorActivado(byte i) {
+  if (esperado &gt;= 0 &amp;&amp; i != esperado) {          // se ha saltado un sensor
+    char txt[17];
+    sprintf(txt, "Fallo sensor S%d", esperado + 1);
+    activarEmergencia(txt);
+    return;
+  }
+  ultimoSensor = millis();
+  esperado = (i + 1) % 4;
+  if (i &lt; 3) tramo = i;                // S1, S2, S3 = entrada de tramo
+  if (i == 2) tS3 = micros();           // empieza la medida
+  if (i == 3 &amp;&amp; tS3 &gt; 0) medirVelocidad();
+}
+
+void semaforos() {
+  for (byte t = 0; t &lt; 3; t++) {
+    char c = 'V';
+    if (emergencia || t == tramo) c = 'R';
+    else if (tramo &gt;= 0 &amp;&amp; t == (tramo + 2) % 3) c = 'A';
+    mcp.digitalWrite(t * 3,     c == 'R');
+    mcp.digitalWrite(t * 3 + 1, c == 'A');
+    mcp.digitalWrite(t * 3 + 2, c == 'V');
+  }
+}
+
+void loop() {
+  unsigned long ahora = millis();
+
+  if (!emergencia) {
+    // 1. Sensores de paso
+    for (byte i = 0; i &lt; 4; i++) {
+      bool hay = digitalRead(SENSOR[i]) == LOW;
+      if (hay &amp;&amp; !antes[i]) sensorActivado(i);
+      antes[i] = hay;
+    }
+    // 2. Vibraciones (debe durar más de 50 ms)
+    if (leerVibracion() &gt; LIMITE_VIB) {
+      if (inicioVib == 0) inicioVib = ahora;
+      if (ahora - inicioVib &gt; 50) activarEmergencia("Vibracion anorm.");
+    } else inicioVib = 0;
+    // 3. Sensor que no responde
+    if (!emergencia &amp;&amp; esperado &gt;= 0 &amp;&amp; ahora - ultimoSensor &gt; MAX_ENTRE_SENSORES)
+      activarEmergencia("Sensor sin resp.");
+    // 4. Fin del modo lento y del pitido
+    if (!emergencia &amp;&amp; finLento &gt; 0 &amp;&amp; ahora &gt; finLento) {
+      finLento = 0;
+      analogWrite(ENA, PWM_NORMAL);
+      mcp.digitalWrite(LED_EXCESO, LOW);
+    }
+    if (!emergencia &amp;&amp; finPitido &gt; 0 &amp;&amp; ahora &gt; finPitido) {
+      finPitido = 0;
+      mcp.digitalWrite(BUZZER, LOW);
+    }
+  } else {
+    mcp.digitalWrite(LED_AVERIA, (ahora / 300) % 2);   // parpadeo
+    if (mcp.digitalRead(BOTON_REARME) == LOW) {        // rearme
+      emergencia = false; esperado = -1; tramo = -1; inicioVib = 0;
+      mcp.digitalWrite(BUZZER, LOW);
+      mcp.digitalWrite(LED_AVERIA, LOW);
+      lcd.clear(); lcd.print("Rearmado");
+      analogWrite(ENA, PWM_NORMAL);
+      delay(500);
+    }
+  }
+  semaforos();
+}</pre>
+</details>
+<p style="margin-top:16px;font-size:15px" class="mut">Antes de presentarlo, calibra la distancia real entre S3 y S4, el límite de vibración y el PWM normal según tu tren.</p>
+</div></section>
+
+<footer class="band dark" style="padding-block:34px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center">
+<span class="logo" style="margin:0">VíaSegura</span><span style="color:#9fb0a7">Proyecto de electrónica · Wemos D1 mini, MCP23017, MPU6050 y L298N</span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=v=>v.toLocaleString('es-ES',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' €';
+
+const stars=$('stars');let sd=7,rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+stars.innerHTML=Array.from({length:90},()=>`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*260).toFixed(0)}" r="${(rnd()*1.3+.3).toFixed(2)}" opacity="${(rnd()*.7+.2).toFixed(2)}"/>`).join('');
+$('sleep').innerHTML=Array.from({length:26},(_,k)=>{const p=(k+1)/26,y=335+365*p*p,h=Math.max(1.5,16*p*p),hw=4+176*p*p+20*p*p;return `<rect x="${(600-hw).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${(hw*2).toFixed(1)}" height="${h.toFixed(1)}"/>`}).join('');
+setInterval(()=>{const v=5.6+Math.random()*.6;$('hv').textContent=v.toFixed(1).replace('.',',')+' V';$('hk').textContent=Math.round(v*9.4)+' km/h';$('hg').textContent=(0.03+Math.random()*.05).toFixed(2).replace('.',',')+' g'},1200);
+
+const MAT=[["Placa Wemos D1 mini (ESP8266)","1","Controla todo el sistema",4],["Conversor de nivel lógico I2C 3,3 V a 5 V","1","Conectar la LCD de 5 V al Wemos",1],["Chip MCP23017","1","16 pines extra para los LEDs",2],["Sensor infrarrojo FC-51","4","Detectar el paso del tren",4],["Pantalla LCD 16x2 con módulo I2C","1","Mostrar velocidad y estado",5],["Acelerómetro MPU6050 (GY-521)","1","Detectar vibraciones anormales",3],["Driver de motor L298N","1","Regular la tensión de la vía",4],["Fuente de alimentación 12 V, 2 A","1","Alimentar la vía",8],["LEDs rojos, amarillos y verdes","4 de cada","Semáforos y avisos",1.5],["Resistencias de 220 Ω","12","Proteger los LEDs",0.5],["Resistencia de 10 kΩ","1","Patilla RESET del MCP23017",0.1],["Buzzer activo 3,3 V","1","Alarma sonora",1],["Pulsador","1","Botón de rearme",0.5],["Protoboard y cables dupont","1 juego","Conexiones",6],["Base de madera o cartón pluma","1","Soporte de la maqueta",3]];
+const tot=MAT.reduce((a,r)=>a+r[3],0);
+document.querySelector('#mat tbody').innerHTML=MAT.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td class="n">${eur(r[3])}</td></tr>`).join('')+`<tr><td><strong>Total</strong></td><td></td><td></td><td class="n"><strong>${eur(tot)}</strong></td></tr>`;
+$('total').textContent='unos '+Math.round(tot)+' €';
+const MCP=[["GPA0",21,"Semáforo 1, rojo"],["GPA1",22,"Semáforo 1, amarillo"],["GPA2",23,"Semáforo 1, verde"],["GPA3",24,"Semáforo 2, rojo"],["GPA4",25,"Semáforo 2, amarillo"],["GPA5",26,"Semáforo 2, verde"],["GPA6",27,"Semáforo 3, rojo"],["GPA7",28,"Semáforo 3, amarillo"],["GPB0",1,"Semáforo 3, verde"],["GPB1",2,"LED rojo de exceso de velocidad"],["GPB2",3,"LED verde de velocidad correcta"],["GPB3",4,"LED amarillo de avería"],["GPB4",5,"Pulsador de rearme (otro lado a GND)"],["GPB5",6,"Buzzer (+)"],["GPB6",7,"L298N IN1 (sentido de marcha)"],["GPB7",8,"L298N IN2 (sentido de marcha)"]];
+$('mcp').innerHTML=MCP.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('code').textContent);e.target.textContent='Copiado'}catch(err){e.target.textContent='Selecciona y copia a mano'}setTimeout(()=>e.target.textContent='Copiar código',2000)});
+
+const pins=(x,y,n,step,w,h,c)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*step}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('');
+const MET=`<linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#aeb6bd"/><stop offset="1" stop-color="#e2e6ea"/></linearGradient>`;
+const COMP=[
+{n:"Wemos D1 mini",r:"El cerebro del sistema. Lleva un chip ESP8266 con WiFi: lee los sensores, calcula la velocidad, decide el color de cada semáforo y regula la tensión de la vía. Trabaja a 3,3 V.",w:"Sensores en D5, D6, D7 y D0; bus I2C en D2 (SDA) y D1 (SCL); L298N ENA en D8",p:"4 €",s:`<svg viewBox="0 0 300 220"><defs>${MET}<linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a6fd6"/><stop offset="1" stop-color="#1a4fa3"/></linearGradient></defs><rect x="80" y="10" width="140" height="200" rx="8" fill="url(#pcb)"/><rect x="100" y="22" width="100" height="22" fill="#14376f"/><path d="M106 40v-12h10v12h10v-12h10v12h10v-12h10v12h10v-12h10v12" fill="none" stroke="#d8b45a" stroke-width="3"/><rect x="100" y="48" width="100" height="92" rx="3" fill="url(#met)"/><text x="150" y="92" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="16" fill="#5b6670">ESP8266</text><text x="150" y="112" text-anchor="middle" font-family="Barlow,sans-serif" font-size="12" fill="#6f7a84">WiFi</text>${Array.from({length:8},(_,k)=>`<circle cx="90" cy="${40+k*20}" r="5" fill="#d8b45a"/><circle cx="90" cy="${40+k*20}" r="2" fill="#14376f"/><circle cx="210" cy="${40+k*20}" r="5" fill="#d8b45a"/><circle cx="210" cy="${40+k*20}" r="2" fill="#14376f"/>`).join('')}<rect x="126" y="186" width="48" height="24" rx="3" fill="url(#met)"/><rect x="104" y="160" width="18" height="12" rx="2" fill="#e9eef3"/><circle cx="113" cy="166" r="3" fill="#333"/><rect x="150" y="156" width="40" height="18" rx="2" fill="#151515"/><text x="150" y="150" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="13" fill="#fff">D1 mini</text></svg>`},
+{n:"Chip MCP23017",r:"Añade 16 pines al Wemos usando solo dos cables. Controla los 12 LEDs, el buzzer y el sentido de marcha, y lee el botón de rearme.",w:"SDA (patilla 13) a D2, SCL (patilla 12) a D1, alimentación a 3V3, dirección 0x20",p:"2 €",s:`<svg viewBox="0 0 300 220"><defs>${MET}<linearGradient id="ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient></defs>${pins(26,54,14,18.4,8,26,'url(#met)')}${pins(26,140,14,18.4,8,26,'url(#met)')}<rect x="14" y="76" width="272" height="68" rx="4" fill="url(#ic)"/><path d="M14 98a12 12 0 0 1 0 24" fill="#050505"/><circle cx="34" cy="132" r="4" fill="#050505"/><text x="150" y="108" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="22" fill="#bfc5c9">MCP23017</text><text x="150" y="130" text-anchor="middle" font-family="Barlow,sans-serif" font-size="14" fill="#7d8489">E/SP 2547</text></svg>`},
+{n:"Sensor infrarrojo FC-51",r:"Emite luz infrarroja y detecta cuándo rebota en el tren. Hay cuatro: tres en la entrada de cada tramo y uno más a 10 cm del tercero para medir la velocidad.",w:"OUT a D5, D6, D7 o D0; VCC a 3V3 y GND",p:"1 € cada uno",s:`<svg viewBox="0 0 300 220"><defs>${MET}</defs><rect x="60" y="50" width="180" height="120" rx="8" fill="#1d4fa6"/><rect x="70" y="20" width="34" height="50" rx="17" fill="#e9eef3" stroke="#aeb6bd" stroke-width="2"/><rect x="120" y="20" width="34" height="50" rx="17" fill="#202428"/><rect x="176" y="80" width="42" height="42" rx="4" fill="#2f73d4"/><path d="M188 101h18M197 92v18" stroke="#fff" stroke-width="4"/><circle cx="90" cy="130" r="5" fill="#ff5a4e"/><circle cx="110" cy="130" r="5" fill="#7ee05a"/><rect x="100" y="170" width="100" height="14" fill="#111"/>${pins(116,184,3,30,8,30,'url(#met)')}<text x="150" y="160" text-anchor="middle" font-family="Barlow,sans-serif" font-size="14" fill="#cfe0ff">OUT GND VCC</text></svg>`},
+{n:"Pantalla LCD 16x2 I2C",r:"Muestra la velocidad medida en cm/s y en km/h a escala, y avisa con texto de excesos y paradas de emergencia.",w:"Bus I2C (D2 y D1) a través del conversor de nivel, 5 V, dirección 0x27",p:"5 €",s:`<svg viewBox="0 0 300 220"><rect x="10" y="40" width="280" height="140" rx="6" fill="#0d6b34"/><rect x="26" y="58" width="248" height="104" rx="4" fill="#111"/><rect x="38" y="72" width="224" height="76" fill="#9fd36a"/><text x="48" y="104" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#163a0c">V: 18.0 cm/s</text><text x="48" y="134" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#163a0c">56 km/h OK</text><circle cx="24" cy="52" r="5" fill="#0a4f26"/><circle cx="276" cy="52" r="5" fill="#0a4f26"/><circle cx="24" cy="168" r="5" fill="#0a4f26"/><circle cx="276" cy="168" r="5" fill="#0a4f26"/></svg>`},
+{n:"Acelerómetro MPU6050",r:"Mide la vibración de la vía en tres ejes. Pegado bajo el carril, detecta golpes, carriles sueltos o ruedas dañadas.",w:"Bus I2C (D2 y D1), alimentación a 3V3, dirección 0x68",p:"3 €",s:`<svg viewBox="0 0 300 220"><defs>${MET}</defs><rect x="70" y="30" width="160" height="140" rx="8" fill="#2a3fb0"/><rect x="126" y="76" width="48" height="48" rx="3" fill="#121212"/><circle cx="134" cy="84" r="3" fill="#333"/><rect x="88" y="44" width="16" height="10" fill="#c9a36a"/><rect x="196" y="44" width="16" height="10" fill="#c9a36a"/><circle cx="90" cy="150" r="4" fill="#ff5a4e"/><text x="150" y="152" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="16" fill="#dfe6ff">GY-521</text><rect x="78" y="170" width="144" height="12" fill="#111"/>${pins(84,182,8,18,8,28,'url(#met)')}</svg>`},
+{n:"Driver de motor L298N",r:"Da corriente a la vía desde la fuente de 12 V. El Wemos regula la tensión con PWM: así acelera, frena o corta el tren.",w:"ENA a D8 (PWM); IN1 e IN2 a GPB6 y GPB7 del MCP23017; OUT1 y OUT2 a los carriles",p:"4 €",s:`<svg viewBox="0 0 300 220"><defs>${MET}</defs><rect x="40" y="40" width="220" height="160" rx="8" fill="#c62a1f"/><rect x="100" y="10" width="100" height="110" rx="3" fill="#161616"/>${pins(106,10,9,10.5,5,110,'#2c2c2c')}<rect x="50" y="130" width="46" height="34" rx="3" fill="#1f62c9"/><circle cx="62" cy="147" r="7" fill="url(#met)"/><circle cx="84" cy="147" r="7" fill="url(#met)"/><rect x="204" y="130" width="46" height="34" rx="3" fill="#1f62c9"/><circle cx="216" cy="147" r="7" fill="url(#met)"/><circle cx="238" cy="147" r="7" fill="url(#met)"/><rect x="110" y="170" width="80" height="24" rx="3" fill="#1f62c9"/><circle cx="125" cy="182" r="6" fill="url(#met)"/><circle cx="150" cy="182" r="6" fill="url(#met)"/><circle cx="175" cy="182" r="6" fill="url(#met)"/><rect x="118" y="136" width="64" height="10" fill="#111"/><text x="150" y="160" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="14" fill="#ffd9d4">L298N</text></svg>`}];
+let sel=0;
+$('picks').innerHTML=COMP.map((c,i)=>`<button type="button" data-i="${i}">${c.n.replace('Pantalla ','').replace('Driver de motor ','').replace('Sensor infrarrojo ','Sensor ').replace('Acelerómetro ','').replace('Driver de motor ','')}</button>`).join('');
+const pick=i=>{sel=i;const c=COMP[i];$('stage').innerHTML=c.s;$('cn').textContent=c.n;$('cr').textContent=c.r;$('cw').textContent=c.w;$('cp').textContent=c.p;document.querySelectorAll('#picks button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+pick(0);
+
+const rvO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvO.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>rvO.observe(el));
+addEventListener('scroll',()=>{const h=document.documentElement;$('prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+
+const cv=$('cv'),box=$('box'),ctx=cv.getContext('2d');let W=0,H=0;
+const fit=()=>{const r=box.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)};
+const roS=new ResizeObserver(fit);roS.observe(box);
+const SX=[0,333,666,766],BL=[[0,333],[333,666],[666,1000]],MPUX=470,TL=130,LIM=80;
+const S={front:-10,V:0,reg:6,emerg:false,motivo:'',lento:0,vib:0,imp:0,hi:0,s2bad:false,esp:-1,tramo:-1,prev:[0,0,0,0],t:0,t3:null,res:null,golpeAt:-1};
+const setReg=v=>{S.reg=v;$('reg').value=v;$('rego').textContent=v.toFixed(1).replace('.',',')+' V'};
+const rearm=()=>{S.emerg=false;S.motivo='';S.esp=-1;S.tramo=-1;S.s2bad=false;S.imp=0;S.hi=0;S.lento=0;S.golpeAt=-1};
+$('reg').addEventListener('input',e=>setReg(+e.target.value));
+$('golpe').addEventListener('click',()=>{S.imp=1.3});
+$('ave').addEventListener('click',()=>{S.s2bad=true});
+$('rea').addEventListener('click',rearm);
+const LABS=['Capa 1 · Señales','Capa 2 · Velocidad','Capa 3 · Vibración','Capa 4 · Autodiagnóstico','Rearme'];
+let cur=-1;
+const scen=i=>{if(i===cur)return;cur=i;$('lab').textContent=LABS[i];
+if(i===0){rearm();setReg(6)}if(i===1){rearm();setReg(10.5);S.res=null}if(i===2){rearm();setReg(6);S.golpeAt=S.t+1.6}if(i===3){rearm();setReg(6);S.s2bad=true}if(i===4){rearm();setReg(6);S.res=null}};
+const stO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s===e.target));scen(+e.target.dataset.s)}}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.step').forEach(s=>stO.observe(s));
+const emerg=m=>{if(!S.emerg){S.emerg=true;S.motivo=m}};
+function hit(i){if(S.esp>=0&&i!==S.esp){emerg('Fallo sensor S'+(S.esp+1));return}
+S.esp=(i+1)%4;if(i<3)S.tramo=i;if(i===2)S.t3=S.t;
+if(i===3&&S.t3!==null){const cms=10/(S.t-S.t3),kmh=cms*0.036*87;S.res={cms,kmh,over:kmh>LIM};S.t3=null;if(S.res.over)S.lento=5}}
+function step(dt){S.t+=dt;
+if(S.golpeAt>0&&S.t>=S.golpeAt){S.imp=1.3;S.golpeAt=-1}
+const target=S.emerg?0:S.lento>0?Math.min(S.reg,6):S.reg;
+S.V+=(target-S.V)*Math.min(1,dt*(S.emerg?4:1.6));if(S.V<0.02)S.V=0;
+S.front+=S.V/12*360*dt;if(S.front-TL>1000)S.front=-10;if(S.lento>0)S.lento-=dt;
+SX.forEach((x,i)=>{const on=!(i===1&&S.s2bad)&&S.front>=x&&S.front-TL<=x;if(on&&!S.prev[i]&&!S.emerg)hit(i);S.prev[i]=on});
+const over=S.front>=MPUX&&S.front-TL<=MPUX&&S.V>0.5;S.imp*=Math.exp(-dt*3);
+S.vib=0.03+Math.random()*0.03+(over?0.1+Math.random()*0.08*S.V/6:0)+S.imp;
+if(S.vib>0.6){S.hi+=dt;if(S.hi>0.05)emerg('Vibración anormal')}else S.hi=0}
+const K={ink:'#eaf0ec',mut:'#8fa39a',off:'#26312d',grn:'#2fae5f',red:'#e23b2e',amb:'#f0a500',blue:'#3a8be0',yel:'#f5c400'};
+let blink=0;
+function lt(x,y,r,c,on){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=on?c:K.off;ctx.fill();if(on){ctx.beginPath();ctx.arc(x,y,r*2.2,0,7);ctx.fillStyle=c+'33';ctx.fill()}}
+function draw(){if(!W)return;const g=ctx,pad=Math.max(26,W*.05),X=u=>pad+u/1000*(W-2*pad),Y=H*.66,small=W<520;g.clearRect(0,0,W,H);
+g.strokeStyle='#17241f';g.lineWidth=1;for(let x=0;x<W;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+BL.forEach((b,i)=>{g.fillStyle=S.tramo===i||S.emerg?'rgba(226,59,46,.16)':'rgba(47,174,95,.10)';g.fillRect(X(b[0]),Y-30,X(b[1])-X(b[0]),60);g.fillStyle=K.mut;g.font='13px Barlow,sans-serif';g.textAlign='center';g.fillText('Tramo '+(i+1),(X(b[0])+X(b[1]))/2,Y+(small?50:56))});
+g.strokeStyle='#4a3a2c';g.lineWidth=3;for(let u=0;u<=1000;u+=small?30:18){g.beginPath();g.moveTo(X(u),Y-11);g.lineTo(X(u),Y+11);g.stroke()}
+g.strokeStyle=S.V>0.2?(S.emerg?K.red:K.yel):'#55625c';g.lineWidth=3;[Y-6,Y+6].forEach(y=>{g.beginPath();g.moveTo(X(0)-14,y);g.lineTo(X(1000)+14,y);g.stroke()});
+const fl=Math.floor(blink/18)%2===0;
+SX.forEach((u,i)=>{const bad=i===1&&S.s2bad,x=X(u);g.beginPath();g.arc(x,Y+22,6,0,7);g.fillStyle=bad?(fl?K.amb:K.off):S.prev[i]?K.blue:K.off;g.fill();g.fillStyle=bad?K.red:K.ink;g.font='600 13px Barlow,sans-serif';g.textAlign='center';g.fillText(bad?'S2 ✕':'S'+(i+1),x,Y+(small?36:40))});
+const mx=X(MPUX);g.fillStyle='#2a3fb0';g.fillRect(mx-20,Y+14,40,16);g.fillStyle='#fff';g.font='600 11px Barlow,sans-serif';g.fillText('MPU',mx,Y+26);
+const amp=Math.min(1,S.vib/.8);g.strokeStyle=S.vib>.6?K.red:K.blue;g.lineWidth=2;for(let k=1;k<=3;k++){if(amp*3<k-.6)break;g.beginPath();g.arc(mx,Y+22,20+k*7,Math.PI*.15,Math.PI*.85);g.stroke()}
+const sig=[0,1,2].map(i=>S.emerg||i===S.tramo?'R':S.tramo>=0&&i===(S.tramo+2)%3?'A':'V');
+const sh=Math.min(62,H*.22),top=Y-36-sh-24,r=Math.max(4.5,sh/9);
+SX.slice(0,3).forEach((u,i)=>{const x=X(u)+16;g.fillStyle='#55625c';g.fillRect(x-2,top+sh,4,Y-36-top-sh);g.fillStyle='#0a100e';g.beginPath();g.roundRect(x-r*1.8,top,r*3.6,sh,6);g.fill();lt(x,top+sh*.2,r,'#ff5245',sig[i]==='R');lt(x,top+sh*.5,r,'#ffbf2e',sig[i]==='A');lt(x,top+sh*.8,r,'#4ee08a',sig[i]==='V')});
+const rear=S.front-TL;if(S.front>-5&&rear<1010){const x0=X(Math.max(rear,-20)),x1=X(S.front);g.fillStyle='#16654a';g.beginPath();g.roundRect(x0,Y-30,x1-x0,26,[6,12,4,4]);g.fill();g.fillStyle=K.yel;g.fillRect(x0,Y-12,x1-x0,4);g.fillStyle='#0a1512';const n=Math.max(1,Math.floor((x1-x0)/22));for(let k=0;k<n-1;k++)g.fillRect(x0+8+k*22,Y-25,13,8);g.fillStyle='#fff6c8';g.beginPath();g.arc(x1-3,Y-16,3,0,7);g.fill();g.fillStyle='rgba(255,240,180,.18)';g.beginPath();g.moveTo(x1,Y-16);g.lineTo(x1+60,Y-30);g.lineTo(x1+60,Y-2);g.fill();g.fillStyle='#111';[.15,.35,.65,.85].forEach(f=>{g.beginPath();g.arc(x0+(x1-x0)*f,Y-4,4,0,7);g.fill()})}
+if(W>=560){const lw=196,lx=W-lw-14,ly=12;g.fillStyle='#0d6b34';g.beginPath();g.roundRect(lx,ly,lw,58,6);g.fill();g.fillStyle=S.emerg?'#f6b8b2':'#9fd36a';g.fillRect(lx+8,ly+8,lw-16,42);g.fillStyle=S.emerg?'#4a0f0a':'#163a0c';g.font='14px ui-monospace,Menlo,monospace';g.textAlign='left';
+const l1=S.emerg?'PARADA EMERGENC.':S.res?'V: '+S.res.cms.toFixed(1)+' cm/s':'Via segura lista',l2=S.emerg?S.motivo.slice(0,16):S.res?Math.round(S.res.kmh)+' km/h '+(S.res.over?'EXCESO':'OK'):'Lim: '+LIM+' km/h';
+g.fillText(l1,lx+14,ly+26);g.fillText(l2,lx+14,ly+44)}}
+function ui(){$('rv').textContent=S.V.toFixed(1).replace('.',',')+' V';$('rv').style.color=S.emerg?K.red:S.lento>0?K.amb:'';
+$('rs').textContent=S.res?Math.round(S.res.kmh)+' km/h':'—';$('rs').style.color=S.res&&S.res.over?K.red:'';
+$('rb').textContent=S.vib.toFixed(2).replace('.',',')+' g';$('rb').style.color=S.vib>.6?K.red:'';
+$('re').textContent=S.emerg?(S.motivo.startsWith('Fallo')?'Sensor':'Emergencia'):S.lento>0?'Exceso':S.s2bad?'S2 roto':'Normal';$('re').style.color=S.emerg?K.red:S.lento>0?K.amb:''}
+let last=0,vis=true;
+const visO=new IntersectionObserver(es=>{vis=es[0].isIntersecting},{});visO.observe(box);
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(vis){step(dt);blink++;draw();ui()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
